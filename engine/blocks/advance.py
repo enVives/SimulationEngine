@@ -6,7 +6,8 @@ class AdvanceBlock(Block):
         self.a = a
         self.b = b
 
-    def execute(self, engine, transaction):
-        delay = engine.calculate_delay(self.a, self.b)
-        transaction.increaseBlock()
-        engine.schedule(transaction, delay)
+    def getA(self):
+        return self.a
+
+    def getB(self):
+        return self.b

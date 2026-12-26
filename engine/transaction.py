@@ -1,13 +1,18 @@
-
 class Transaction:
-    def __init__(self, tid, cb, nb,exec):
+    def __init__(self, tid, cb, nb, exec, priority, generator_position):
         self.id = tid
         self.current_block = cb
         self.next_block = nb
-        self.exec = exec #execution time
+        self.exec = exec
+        self.priority = priority
 
-        self.queue_entry_time = None #temps d'entrada a la cua
+        self.queue_entry_times = {}  # Temps d'entrada a cada cua
         self.waiting_time = 0
+
+        self.generator_position = generator_position
+
+    def getGenerator(self):
+        return self.generator_position
 
     def getCurrentBlock(self):
         return self.current_block
@@ -15,10 +20,10 @@ class Transaction:
     def getNextBlock(self):
         return self.next_block
 
-    def setCurrentBlock(self,n):
+    def setCurrentBlock(self, n):
         self.current_block = n
 
-    def setNextBlock(self,n):
+    def setNextBlock(self, n):
         self.next_block = n
 
     def increaseBlock(self):
@@ -31,7 +36,7 @@ class Transaction:
     def getTime(self):
         return self.exec
 
-    def setTime(self,time):
+    def setTime(self, time):
         self.exec = time
 
     def __repr__(self):

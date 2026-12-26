@@ -5,9 +5,5 @@ class SeizeBlock(Block):
         super().__init__(label,operation,name)
         self.resource = resource
 
-    def execute(self, engine, transaction):
-        if self.resource.busy:
-            self.resource.waiting_queue.append(transaction)
-        else:
-            self.resource.busy = True
-            transaction.increaseBlock()
+    def getResource(self):
+        return self.resource

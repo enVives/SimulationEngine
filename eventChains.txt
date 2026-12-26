@@ -1,39 +1,140 @@
 EVENT CHAIN
 **********************************************
-STEP: 1, TIME: 0, CEC: -, FEC: -, COMMENTS: -
-STEP: 2, TIME: 0, CEC: [], FEC: [(GENERATE, ('1','1','2','4'))], COMMENTS: GENERATE of transaction 1
-STEP: 3, TIME: 4, CEC: [('1','1','2','4')], FEC: [], COMMENTS: transaction 1 moved from FEC to CEC
-STEP: 4, TIME: 4, CEC: [('1','1','2','4')], FEC: [(GENERATE, ('2','1','2','6'))], COMMENTS: GENERATE of transaction 2
- Transaction 1 enters queue at time 4
- Transaction: 1 executes: SEIZE LATHE
- Transaction 1 leaves queue at time 4. Waiting time: 0
-STEP: 5, TIME: 4, CEC: [], FEC: [(GENERATE, ('2','1','2','6'))(ADVANCE, ('1','5','6','9'))], COMMENTS: ADVANCE of transaction 1
-STEP: 6, TIME: 6, CEC: [('2','1','2','6')], FEC: [(ADVANCE, ('1','5','6','9'))], COMMENTS: transaction 2 moved from FEC to CEC
-STEP: 7, TIME: 6, CEC: [('2','1','2','6')], FEC: [(ADVANCE, ('1','5','6','9'))(GENERATE, ('3','1','2','9'))], COMMENTS: GENERATE of transaction 3
- Transaction 2 enters queue at time 6
-Transaction 2 waits for LATHE
-STEP: 8, TIME: 9, CEC: [('1','5','6','9')], FEC: [(GENERATE, ('3','1','2','9'))], COMMENTS: transaction 1 moved from FEC to CEC
- Transaction: 1 executes: RELEASE LATHE
- Transaction 2 gets LATHE
- Transaction 2 leaves queue at time 9. Waiting time: 3
-STEP: 9, TIME: 9, CEC: [], FEC: [(GENERATE, ('3','1','2','9'))(ADVANCE, ('2','5','6','14'))], COMMENTS: ADVANCE of transaction 2
-STEP: 10, TIME: 9, CEC: [('3','1','2','9')], FEC: [(ADVANCE, ('2','5','6','14'))], COMMENTS: transaction 3 moved from FEC to CEC
-STEP: 11, TIME: 9, CEC: [('3','1','2','9')], FEC: [(GENERATE, ('4','1','2','12'))(ADVANCE, ('2','5','6','14'))], COMMENTS: GENERATE of transaction 4
- Transaction 3 enters queue at time 9
-Transaction 3 waits for LATHE
-STEP: 12, TIME: 12, CEC: [('4','1','2','12')], FEC: [(ADVANCE, ('2','5','6','14'))], COMMENTS: transaction 4 moved from FEC to CEC
- Transaction 4 enters queue at time 12
-Transaction 4 waits for LATHE
-STEP: 13, TIME: 14, CEC: [('2','5','6','14')], FEC: [], COMMENTS: transaction 2 moved from FEC to CEC
- Transaction: 2 executes: RELEASE LATHE
- Transaction 3 gets LATHE
- Transaction 3 leaves queue at time 14. Waiting time: 5
-STEP: 14, TIME: 14, CEC: [], FEC: [(ADVANCE, ('3','5','6','19'))], COMMENTS: ADVANCE of transaction 3
-STEP: 15, TIME: 19, CEC: [('3','5','6','19')], FEC: [], COMMENTS: transaction 3 moved from FEC to CEC
- Transaction: 3 executes: RELEASE LATHE
- Transaction 4 gets LATHE
- Transaction 4 leaves queue at time 19. Waiting time: 7
-STEP: 16, TIME: 19, CEC: [], FEC: [(ADVANCE, ('4','5','6','24'))], COMMENTS: ADVANCE of transaction 4
-STEP: 17, TIME: 24, CEC: [('4','5','6','24')], FEC: [], COMMENTS: transaction 4 moved from FEC to CEC
- Transaction: 4 executes: RELEASE LATHE
+Transaction 1 moved from FEC to CEC at time 9.0
+Executing transaction 1 with priority 0
+ Transaction 1 executes GENERATE
+ Transaction 1 enters queue Line at time 9.0
+ Transaction 1 leaves queue Line at time 9.0. Waiting time: 0.0
+ Transaction 1 executes ADVANCE. Reactivation at 27.155280574766607
+Transaction 1 moved from FEC to CEC at time 27.155280574766607
+Executing transaction 1 with priority 0
+ Transaction 1 executes RELEASE Barber
+ Transaction 1 terminates
+Transaction 3 moved from FEC to CEC at time 29.640208677832934
+Executing transaction 3 with priority 0
+ Transaction 3 executes GENERATE
+ Transaction 3 enters queue Line at time 29.640208677832934
+ Transaction 3 leaves queue Line at time 29.640208677832934. Waiting time: 0.0
+ Transaction 3 executes ADVANCE. Reactivation at 46.71994597338805
+Transaction 4 moved from FEC to CEC at time 45.5408340765977
+Executing transaction 4 with priority 0
+ Transaction 4 executes GENERATE
+ Transaction 4 enters queue Line at time 45.5408340765977
+ Transaction 4 waits for Barber
+Transaction 3 moved from FEC to CEC at time 46.71994597338805
+Executing transaction 3 with priority 0
+ Transaction 3 executes RELEASE Barber
+ Transaction 4 gets Barber
+ Transaction 3 terminates
+Executing transaction 4 with priority 0
+ Transaction 4 leaves queue Line at time 46.71994597338805. Waiting time: 1.1791118967903529
+ Transaction 4 executes ADVANCE. Reactivation at 58.901010465460686
+Transaction 4 moved from FEC to CEC at time 58.901010465460686
+Executing transaction 4 with priority 0
+ Transaction 4 executes RELEASE Barber
+ Transaction 4 terminates
+Transaction 5 moved from FEC to CEC at time 68.32309693657552
+Executing transaction 5 with priority 0
+ Transaction 5 executes GENERATE
+ Transaction 5 enters queue Line at time 68.32309693657552
+ Transaction 5 leaves queue Line at time 68.32309693657552. Waiting time: 0.0
+ Transaction 5 executes ADVANCE. Reactivation at 84.96847680732375
+Transaction 5 moved from FEC to CEC at time 84.96847680732375
+Executing transaction 5 with priority 0
+ Transaction 5 executes RELEASE Barber
+ Transaction 5 terminates
+Transaction 6 moved from FEC to CEC at time 91.20170662297018
+Executing transaction 6 with priority 0
+ Transaction 6 executes GENERATE
+ Transaction 6 enters queue Line at time 91.20170662297018
+ Transaction 6 leaves queue Line at time 91.20170662297018. Waiting time: 0.0
+ Transaction 6 executes ADVANCE. Reactivation at 104.28268557239298
+Transaction 6 moved from FEC to CEC at time 104.28268557239298
+Executing transaction 6 with priority 0
+ Transaction 6 executes RELEASE Barber
+ Transaction 6 terminates
+Transaction 7 moved from FEC to CEC at time 112.86849188157233
+Executing transaction 7 with priority 0
+ Transaction 7 executes GENERATE
+ Transaction 7 enters queue Line at time 112.86849188157233
+ Transaction 7 leaves queue Line at time 112.86849188157233. Waiting time: 0.0
+ Transaction 7 executes ADVANCE. Reactivation at 129.52873906022091
+Transaction 7 moved from FEC to CEC at time 129.52873906022091
+Executing transaction 7 with priority 0
+ Transaction 7 executes RELEASE Barber
+ Transaction 7 terminates
+Transaction 8 moved from FEC to CEC at time 133.18079852425464
+Executing transaction 8 with priority 0
+ Transaction 8 executes GENERATE
+ Transaction 8 enters queue Line at time 133.18079852425464
+ Transaction 8 leaves queue Line at time 133.18079852425464. Waiting time: 0.0
+ Transaction 8 executes ADVANCE. Reactivation at 152.291378074409
+Transaction 9 moved from FEC to CEC at time 149.77025440769168
+Executing transaction 9 with priority 0
+ Transaction 9 executes GENERATE
+ Transaction 9 enters queue Line at time 149.77025440769168
+ Transaction 9 waits for Barber
+Transaction 8 moved from FEC to CEC at time 152.291378074409
+Executing transaction 8 with priority 0
+ Transaction 8 executes RELEASE Barber
+ Transaction 9 gets Barber
+ Transaction 8 terminates
+Executing transaction 9 with priority 0
+ Transaction 9 leaves queue Line at time 152.291378074409. Waiting time: 2.5211236667173296
+ Transaction 9 executes ADVANCE. Reactivation at 169.36289436597062
+Transaction 10 moved from FEC to CEC at time 166.9460773919464
+Executing transaction 10 with priority 0
+ Transaction 10 executes GENERATE
+ Transaction 10 enters queue Line at time 166.9460773919464
+ Transaction 10 waits for Barber
+Transaction 9 moved from FEC to CEC at time 169.36289436597062
+Executing transaction 9 with priority 0
+ Transaction 9 executes RELEASE Barber
+ Transaction 10 gets Barber
+ Transaction 9 terminates
+Executing transaction 10 with priority 0
+ Transaction 10 leaves queue Line at time 169.36289436597062. Waiting time: 2.416816974024215
+ Transaction 10 executes ADVANCE. Reactivation at 181.63317577181869
+Transaction 10 moved from FEC to CEC at time 181.63317577181869
+Executing transaction 10 with priority 0
+ Transaction 10 executes RELEASE Barber
+ Transaction 10 terminates
+Transaction 11 moved from FEC to CEC at time 185.86264302373775
+Executing transaction 11 with priority 0
+ Transaction 11 executes GENERATE
+ Transaction 11 enters queue Line at time 185.86264302373775
+ Transaction 11 leaves queue Line at time 185.86264302373775. Waiting time: 0.0
+ Transaction 11 executes ADVANCE. Reactivation at 201.33609372369045
+Transaction 11 moved from FEC to CEC at time 201.33609372369045
+Executing transaction 11 with priority 0
+ Transaction 11 executes RELEASE Barber
+ Transaction 11 terminates
+Transaction 12 moved from FEC to CEC at time 205.44741366669382
+Executing transaction 12 with priority 0
+ Transaction 12 executes GENERATE
+ Transaction 12 enters queue Line at time 205.44741366669382
+ Transaction 12 leaves queue Line at time 205.44741366669382. Waiting time: 0.0
+ Transaction 12 executes ADVANCE. Reactivation at 222.4200674292361
+Transaction 13 moved from FEC to CEC at time 219.41201241193198
+Executing transaction 13 with priority 0
+ Transaction 13 executes GENERATE
+ Transaction 13 enters queue Line at time 219.41201241193198
+ Transaction 13 waits for Barber
+Transaction 12 moved from FEC to CEC at time 222.4200674292361
+Executing transaction 12 with priority 0
+ Transaction 12 executes RELEASE Barber
+ Transaction 13 gets Barber
+ Transaction 12 terminates
+Executing transaction 13 with priority 0
+ Transaction 13 leaves queue Line at time 222.4200674292361. Waiting time: 3.008055017304116
+ Transaction 13 executes ADVANCE. Reactivation at 241.3086892930721
+Transaction 14 moved from FEC to CEC at time 238.6866238445094
+Executing transaction 14 with priority 0
+ Transaction 14 executes GENERATE
+ Transaction 14 enters queue Line at time 238.6866238445094
+ Transaction 14 waits for Barber
+Transaction 2 moved from FEC to CEC at time 240.0
+Executing transaction 2 with priority 0
+ Transaction 2 executes GENERATE
+ Transaction 2 terminates
 **********************************************

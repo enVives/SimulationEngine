@@ -7,6 +7,9 @@ class Block:
     def execute(self, engine, transaction):
         raise NotImplementedError
 
+    def getOperation(self):
+        return self.operation
+
     def __repr__(self):
         return (
             f"{self.__class__.__name__}("
@@ -14,6 +17,12 @@ class Block:
             f"operation={self.operation!r}, "
             f"name={self.name!r})"
         )
+
+    def getLabel(self):
+        return self.label
+
+    def getName(self):
+        return self.name
 
 # class Block:
 

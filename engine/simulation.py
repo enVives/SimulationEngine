@@ -3,12 +3,16 @@ from block import Block
 from engine import Engine
 from blocks import *
 from resource import Resource
-EXAMPLE = "widgetAssembly"
+from core import Core
+
+
+EXAMPLE = "barberShop"
 blocks = []
 control = []
 
 resources = {}
-
+labels = {}
+generate_positions = []
 # OPERATIONS
 # GENERATE : generate new transactions
 # QUEUE: introduce a transaction
@@ -18,6 +22,7 @@ resources = {}
 # ADVANCE
 # TERMINATE
 
+#f"validation/{EXAMPLE}.gpss"
 
 if __name__ == '__main__':
 
@@ -36,6 +41,7 @@ if __name__ == '__main__':
             if ":" in line:
                 label, line = line.split(":", maxsplit=1)
                 label = label.strip()
+                if not control_blocks : labels[label] = len(blocks) # guardam la posició de cada label que correspon dins l'array
                 line = line.strip()
 
             parts = line.split(maxsplit=1)
@@ -50,7 +56,7 @@ if __name__ == '__main__':
                 new_block = StartBlock(n=int(params.strip()))
             elif block == "GENERATE":
                 params = params.split(",")
-
+                if not control_blocks: generate_positions.append(len(blocks))
                 p = [None] * 5
 
                 for i, value in enumerate(params):
@@ -60,7 +66,7 @@ if __name__ == '__main__':
                 new_block = GenerateBlock(
                     a=p[0] if p[0] is not None else 0,
                     b=p[1] if p[1] is not None else 0,
-                    c=p[2],
+                    c=p[2] if p[2] is not None else p[0] / 2,
                     d=p[3],
                     e=p[4] if p[4] is not None else 0,
                     label=label
@@ -90,6 +96,14 @@ if __name__ == '__main__':
 
                 new_block = SeizeBlock(resources[resource_name],label=label)
 
+            elif block == "RELEASE":
+                resource_name = params.strip()
+                
+                if resource_name not in resources:
+                    resources[resource_name] = Resource(resource_name)
+
+                new_block = ReleaseBlock(resources[resource_name],label=label)
+
             elif block == "TRANSFER":
 
                 params = params.split(",")
@@ -113,12 +127,18 @@ if __name__ == '__main__':
             else:
                 blocks.append(new_block)
 
-        for i, block in enumerate(blocks):
-            print(f"[{i}] {block!r}")
-        print("BLOCS DE CONTROL")
-        for j, block in enumerate(control):
-            print(f"[{j}] {block!r}")
+        # for i, block in enumerate(blocks):
+        #     print(f"[{i}] {block!r}")
+        # print("BLOCS DE CONTROL")
+        # for j, block in enumerate(control):
+        #     print(f"[{j}] {block!r}")
+        # print("LABEL POSITIONS")
+        # print(str(labels))
+        # print("GENERATE POSITIONS")
+        # print(str(generate_positions))
 
+        core = Core(blocks,control,labels,generate_positions,resources)
+        core.run()
             # operation,value = line.strip().split(" ")
             # print(f" {operation} {value}")
 

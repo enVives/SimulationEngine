@@ -8,3 +8,36 @@ class GenerateBlock(Block):
         self.c = c # temps en que arriba la primera transacció
         self.d = d # Nombre màxim de transaccions que generarà aquest bloc
         self.e = e # prioritat de les transaccions generades
+        self.generated_count = 0
+
+    def getA(self):
+        return self.a
+    def getB(self):
+        return self.b
+    def getC(self):
+        return self.c
+    def getD(self):
+        return self.d
+    def getE(self):
+        return self.e
+
+    def resetCount(self):
+        self.generated_count = 0
+
+    def getCount(self):
+        return self.generated_count
+
+    def addCount(self):
+        self.generated_count += 1
+
+    def __repr__(self):
+        return (
+            f"GenerateBlock("
+            f"A={self.a}, "
+            f"B={self.b}, "
+            f"C={self.c}, "
+            f"D={self.d}, "
+            f"E={self.e}, "
+            f"count={self.generated_count}"
+            f")"
+    )
