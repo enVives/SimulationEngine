@@ -6,7 +6,7 @@ class Transaction:
         self.exec = exec
         self.priority = priority
 
-        self.queue_entry_times = {}  # Temps d'entrada a cada cua
+        self.queue_entry_times = {}  # Informació d'entrada a cada cua
         self.waiting_time = 0
 
         self.generator_position = generator_position

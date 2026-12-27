@@ -1,3 +1,4 @@
+
 from collections import deque
 
 class Resource:
@@ -7,15 +8,14 @@ class Resource:
         self.busy = False
         self.waiting_queue = deque()
 
-        #Estadístiques
-
+        # Estadístiques
         self.entries = 0
         self.total_busy_time = 0.0
         self.busy_since = None
 
     def getName(self):
         return self.name
-    
+
     def isBusy(self):
         return self.busy
 
@@ -27,7 +27,7 @@ class Resource:
             return self.waiting_queue.popleft()
         return None
 
-    def seize(self,current_time):
+    def seize(self, current_time):
         if self.busy:
             return False
 
@@ -37,11 +37,12 @@ class Resource:
 
         return True
 
-    def release(self,current_time):
+    def release(self, current_time):
         self.total_busy_time += current_time - self.busy_since
 
         if self.waiting_queue:
             self.busy_since = current_time
+            self.entries += 1
             return self.removeTransaction()
 
         self.busy = False

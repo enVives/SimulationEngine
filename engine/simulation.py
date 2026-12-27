@@ -1,12 +1,11 @@
 import sys
 from block import Block
-from engine import Engine
 from blocks import *
 from resource import Resource
 from core import Core
 
 
-EXAMPLE = "barberShop"
+EXAMPLE = "widgetAssembly"
 blocks = []
 control = []
 
@@ -63,10 +62,14 @@ if __name__ == '__main__':
                     if value.strip():
                         p[i] = float(value.strip())
 
+                c = p[2] if p[2] is not None else (
+                    p[0] / 2 if p[0] is not None else 0
+                )
+                            
                 new_block = GenerateBlock(
                     a=p[0] if p[0] is not None else 0,
                     b=p[1] if p[1] is not None else 0,
-                    c=p[2] if p[2] is not None else p[0] / 2,
+                    c=c,
                     d=p[3],
                     e=p[4] if p[4] is not None else 0,
                     label=label

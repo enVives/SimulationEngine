@@ -9,6 +9,7 @@ class Queue:
         self.zero_entries = 0
 
         self.total_waiting_time = 0.0
+        self.nonzero_waiting_time = 0.0
 
         # Àrea sota la corba Q(t)
         self.area = 0.0
@@ -32,13 +33,16 @@ class Queue:
         self.content += 1
         self.max_content = max(self.max_content, self.content)
 
-    def depart(self, current_time, entry_time):
+    def depart(self, current_time, entry_time, was_nonzero=False):
         self.update_area(current_time)
 
         self.content -= 1
 
         waiting_time = current_time - entry_time
         self.total_waiting_time += waiting_time
+
+        if was_nonzero:
+            self.nonzero_waiting_time += waiting_time
 
         return waiting_time
 
@@ -55,12 +59,10 @@ class Queue:
             if self.total_entries > 0 else 0
         )
 
-        nonzero_entries = (
-            self.total_entries - self.zero_entries
-        )
+        nonzero_entries = self.total_entries - self.zero_entries
 
         average_nonzero_wait = (
-            self.total_waiting_time / nonzero_entries
+            self.nonzero_waiting_time / nonzero_entries
             if nonzero_entries > 0 else 0
         )
 

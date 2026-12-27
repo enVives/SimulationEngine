@@ -37,22 +37,44 @@ class Core:
         self.transaction_id = 1
 
     def clear(self):
-        self.cec = deque()
+        # Buidar les cadenes d'esdeveniments
+        self.cec = []
         self.fec = []
 
-        self.time = 0
+        # Reinicialitzar el rellotge i els comptadors
+        self.time = 0.0
         self.clock = 0
         self.step = 0
+        self.cec_step = 0
 
         self.termination_counter = 0
-        self.transaction_id = 0
+        self.transaction_id = 1
 
-        self.cec = []
-        self.cec_step = 0
+        # Reinicialitzar els recursos
+        for resource in self.resources.values():
+            resource.busy = False
+            resource.waiting_queue.clear()
+            resource.entries = 0
+            resource.total_busy_time = 0.0
+            resource.busy_since = None
+
+        # Reinicialitzar les cues
+        for queue in self.queues.values():
+            queue.content = 0
+            queue.max_content = 0
+            queue.total_entries = 0
+            queue.zero_entries = 0
+            queue.total_waiting_time = 0.0
+            queue.nonzero_waiting_time = 0.0
+            queue.area = 0.0
+            queue.last_update = 0.0
 
         # Reinicialitzar els comptadors dels GENERATE
         for position in self.generate_positions:
             self.blocks[position].resetCount()
+            
+        self.event_chains.clear()
+
 
     def fec_push(self,transaction,event_type,execution_time):
             self.step += 1
@@ -214,9 +236,15 @@ class Core:
                     self.queues[queue_name] = Queue(queue_name)
 
                 queue = self.queues[queue_name]
+
+                was_nonzero = queue.content > 0
+
                 queue.enter(self.time)
 
-                transaction.queue_entry_times[queue_name] = self.time
+                transaction.queue_entry_times[queue_name] = (
+                    self.time,
+                    was_nonzero
+                )
 
                 self.event_chains.addEvent(
                     f" Transaction {transaction.getId()} "
@@ -239,8 +267,12 @@ class Core:
 
                 queue = self.queues[queue_name]
 
+                entry_time, was_nonzero = transaction.queue_entry_times[queue_name]
+
                 waiting = queue.depart(
-                    self.time,transaction.queue_entry_times[queue_name]
+                    self.time,
+                    entry_time,
+                    was_nonzero
                 )
 
                 transaction.waiting_time += waiting
@@ -268,7 +300,28 @@ class Core:
                 )
 
                 break
+            elif operation == "TRANSFER":
 
+                destination = block.getDestination()
+
+                if destination == "NEXT":
+                    transaction.increaseBlock()
+
+                else:
+                    if destination not in self.labels:
+                        raise ValueError(
+                            f"Unknown TRANSFER destination: {destination}"
+                        )
+
+                    new_position = self.labels[destination]
+
+                    transaction.setCurrentBlock(new_position)
+                    transaction.setNextBlock(new_position + 1)
+
+                self.event_chains.addEvent(
+                    f" Transaction {transaction.getId()} "
+                    f"executes TRANSFER to {destination}"
+                )
             # ALTRES BLOCS
             else:
 
@@ -316,8 +369,6 @@ class Core:
     def execute(self):
 
         self.event_chains.addEvent("**********************************************")
-
-        self.initialize_generators()
 
         while (self.cec or self.fec) and self.termination_counter > 0:
 
@@ -370,8 +421,8 @@ class Core:
         for i in self.control:
             if isinstance(i,StartBlock):
                 self.termination_counter = i.getRuns()
-                while self.termination_counter > 0:
-                    self.execute()
+                self.initialize_generators()
+                self.execute()
             elif i.getLabel() is not None: #si te una etiqueta, esteim a un cas de redefinició
                 block_position = self.labels[i.getLabel()]
                 self.blocks[block_position] = i # redefinició de block
