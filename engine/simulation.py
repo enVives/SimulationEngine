@@ -4,14 +4,21 @@ from blocks import *
 from resource import Resource
 from core import Core
 
+from random_generator import RandomStreams
+from random_tests import chi_square_uniform
+from scipy.stats import chi2
 
-EXAMPLE = "widgetAssembly"
+from copy import deepcopy
+
+EXAMPLE = "barberShop"
 blocks = []
 control = []
 
 resources = {}
 labels = {}
 generate_positions = []
+
+REPLICATION = 0
 # OPERATIONS
 # GENERATE : generate new transactions
 # QUEUE: introduce a transaction
@@ -140,26 +147,83 @@ if __name__ == '__main__':
         # print("GENERATE POSITIONS")
         # print(str(generate_positions))
 
-        core = Core(blocks,control,labels,generate_positions,resources)
-        core.run()
-            # operation,value = line.strip().split(" ")
-            # print(f" {operation} {value}")
+        model = (
+        blocks,
+        control,
+        labels,
+        generate_positions,
+        resources
+        )
 
+        model_copy = deepcopy(model)
 
-                # if operation in {"GENERATE","ADVANCE","TERMINATE"}:
-                #     l = list(map(int,value.split(",")))
-                #     blocks.append(Block(i,operation,l))
-                # elif operation == "SEIZE":
-                #     blocks.append(Block(i,operation, value))
-                #     resources.append(value)
-                # else:
-                #     blocks.append(Block(i,operation,value))
+        blocks_copy, control_copy, labels_copy, generate_positions_copy, resources_copy = model_copy
 
-            # try:
-            #     start = int(input("START "))
-            # except ValueError:
-            #     print("Please enter a valid START number.")
+        random_streams = RandomStreams(seed=12345)
+        core = Core(blocks,control,labels,generate_positions,resources,random_streams)
+        results = core.run() # conte els resultats de la simulació per a cada rèplica
 
+        
+        # ----------------------------------
+        # PROVA CHI-SQUARE DEL GENERADOR
+        # ----------------------------------
 
-            # engine = Engine(blocks,resources,start)
-            # engine.run()
+        print("\n========== RANDOM GENERATOR TEST ==========")
+
+        for stream_id in [0, 1]:
+
+            # Reinicialitzam els streams
+            core.random_streams.reset()
+
+            # Generam una mostra de 10.000 nombres
+            numbers = []
+
+            for i in range(10000):
+                number = core.random_streams.random(stream=stream_id)
+                numbers.append(number)
+
+            # Aplicam la prova Chi-square
+            result = chi_square_uniform(numbers, bins=10)
+
+            # Calculam el p-value
+            p_value = chi2.sf(
+                result["chi_square"],
+                result["degrees_of_freedom"]
+            )
+
+            print(f"\nSTREAM {stream_id}")
+            print("Observed frequencies:", result["observed"])
+            print("Expected frequency:", result["expected"])
+            print("Chi-square:", result["chi_square"])
+            print("Degrees of freedom:", result["degrees_of_freedom"])
+            print("P-value:", p_value)
+
+            if p_value < 0.05:
+                print("Result: REJECT H0")
+            else:
+                print("Result: DO NOT REJECT H0")
+
+        print("\n===========================================")
+
+        # RÈPLIQUES PER A LA EXPERIMENTACIÓ DE LA SIMULACIÓ
+
+        for replication in range(REPLICATION):
+
+            seed = 12345 + replication
+
+            model_copy = deepcopy(model)
+
+            blocks_copy, control_copy, labels_copy, generate_positions_copy, resources_copy = model_copy
+
+            random_streams = RandomStreams(seed=seed)
+
+            core = Core(
+                blocks_copy,
+                control_copy,
+                labels_copy,
+                generate_positions_copy,
+                resources_copy,
+                random_streams
+            )
+
+            core.run()

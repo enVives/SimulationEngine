@@ -6,15 +6,21 @@ from resource import Resource
 from chain import EventChains
 from queue import Queue
 from blocks import *
+from random_generator import RandomStreams
 
 class Core:
 
-    def __init__(self,blocks,control,labels,generate,resources):
+    def __init__(self,blocks,control,labels,generate,resources,random_streams=None):
         self.blocks = blocks
         self.control = control
         self.labels = labels #positions of the labels
         self.resources = resources
 
+        self.random_streams = (
+            random_streams
+            if random_streams is not None
+            else RandomStreams(seed=12345)
+        )
         
         self.generate_positions = generate #position of the generators
 
@@ -50,6 +56,8 @@ class Core:
         self.termination_counter = 0
         self.transaction_id = 1
 
+        self.random_streams.reset()
+
         # Reinicialitzar els recursos
         for resource in self.resources.values():
             resource.busy = False
@@ -72,7 +80,7 @@ class Core:
         # Reinicialitzar els comptadors dels GENERATE
         for position in self.generate_positions:
             self.blocks[position].resetCount()
-            
+
         self.event_chains.clear()
 
 
@@ -123,7 +131,7 @@ class Core:
             a = generator.getA() if generator.getA() is not None else 0
             b = generator.getB() if generator.getB() is not None else 0
 
-            delay = random.uniform(a - b, a + b)
+            delay = self.random_streams.uniform(a - b, a + b)
             execution_time = self.time + delay
 
         transaction = Transaction(
@@ -157,11 +165,8 @@ class Core:
 
             # ADVANCE
             if operation == "ADVANCE":
-
-                delay = random.uniform(
-                    block.getA() - block.getB(),
-                    block.getA() + block.getB()
-                )
+                
+                delay = self.random_streams.uniform(block.getA()-block.getB(), block.getA()+block.getB(), stream=1)
 
                 reactivation = self.time + delay
 
@@ -300,7 +305,7 @@ class Core:
                 )
 
                 break
-            elif operation == "TRANSFER":
+            elif operation == "TRANSFER": #no usa probabilitat ara mateix
 
                 destination = block.getDestination()
 
@@ -339,10 +344,16 @@ class Core:
 
 
     def print_statistics(self):
-        print("\nFACILITIES")
+        results = {
+            "facilities": {},
+            "queues": {}
+        }
 
+        print("\nFACILITIES")
         for resource in self.resources.values():
             stats = resource.get_statistics(self.time)
+
+            results["facilities"][resource.name] = stats
 
             print(f"\n{resource.name}:")
             print(f"  Avg. utilization: {stats['utilization']:.2f}%")
@@ -351,9 +362,10 @@ class Core:
             print(f"  Available: {'yes' if stats['available'] else 'no'}")
 
         print("\nQUEUES")
-
         for queue in self.queues.values():
             stats = queue.get_statistics(self.time)
+
+            results["queues"][queue.name] = stats
 
             print(f"\n{queue.name}:")
             print(f"  Maximum content: {stats['max_content']}")
@@ -364,6 +376,8 @@ class Core:
             print(f"  Avg. time/Trans.: {stats['avg_time']:.3f}")
             print(f"  $ Avg. time/Trans.: {stats['avg_nonzero_time']:.3f}")
             print(f"  Current content: {stats['current_content']}")
+
+        return results
 
 
     def execute(self):
@@ -414,21 +428,23 @@ class Core:
         self.event_chains.addEvent("**********************************************")
 
         self.event_chains.outputEvents()
-        self.print_statistics()
+        return self.print_statistics()
         
     
     def run(self):
+        all_results = []
         for i in self.control:
             if isinstance(i,StartBlock):
                 self.termination_counter = i.getRuns()
                 self.initialize_generators()
-                self.execute()
+                results = self.execute()
+                all_results.append(results)
             elif i.getLabel() is not None: #si te una etiqueta, esteim a un cas de redefinició
                 block_position = self.labels[i.getLabel()]
                 self.blocks[block_position] = i # redefinició de block
             elif i.getOperation() == "CLEAR":
                 self.clear()
             elif i.getOperation() == "END":
-                return
-
+                return all_results
+        return all_results
 
