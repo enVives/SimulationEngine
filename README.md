@@ -478,3 +478,82 @@ La revisió del codi actual identifica els punts següents com a prioritats de d
 - [gpss.py](https://martendo.github.io/gpss.py/web) — Implementació GPSS de referència indicada al material del laboratori.
 - [JGPSS](https://github.com/PolyhedraTech/JGPSS) — Implementació GPSS en Java.
 - Material docent del **Lab Session 02**.
+
+
+## 15. Estadístiques i validació del generador aleatori
+
+El motor incorpora estadístiques per analitzar el comportament dels recursos i de les cues durant una simulació. Aquestes dades es calculen al final de l'execució mitjançant `Core.print_statistics()` i es mostren per consola.
+
+### 15.1. Estadístiques dels recursos (`FACILITIES`)
+
+Per a cada recurs (`Resource`) es recullen les mètriques següents:
+
+- **Utilització mitjana (`utilization`):** percentatge del temps de simulació durant el qual el recurs ha estat ocupat. Si el recurs continua ocupat al final, també s'hi compta el temps des de l'inici de l'últim període d'ocupació fins al temps final de simulació.
+- **Nombre d'entrades (`entries`):** nombre de vegades que s'ha iniciat l'ocupació del recurs.
+- **Temps mitjà per transacció (`avg_time`):** temps total d'ocupació dividit pel nombre d'entrades.
+- **Disponibilitat (`available`):** indica si el recurs està lliure al final de la simulació.
+
+Les mètriques es calculen a `Resource.get_statistics(simulation_time)` i es mostren agrupades sota l'apartat `FACILITIES`.
+
+### 15.2. Estadístiques de les cues (`QUEUES`)
+
+La classe `Queue` manté els comptadors i acumuladors necessaris per obtenir:
+
+- **Contingut màxim (`max_content`):** nombre màxim de transaccions que hi ha hagut simultàniament a la cua.
+- **Contingut mitjà (`average_content`):** mitjana temporal del nombre de transaccions a la cua. Es calcula dividint l'àrea sota la corba del contingut de la cua al llarg del temps pel temps total de simulació.
+- **Entrades totals (`total_entries`):** nombre de transaccions que han entrat a la cua.
+- **Entrades amb cua buida (`zero_entries`):** nombre d'entrades que s'han produït quan el contingut de la cua abans de l'entrada era zero.
+- **Percentatge d'entrades amb cua buida (`percent_zeros`):** proporció d'entrades amb cua buida respecte del total d'entrades.
+- **Temps mitjà d'espera (`avg_time`):** temps d'espera acumulat dividit pel nombre total d'entrades.
+- **Temps mitjà d'espera de les entrades amb cua no buida (`avg_nonzero_time`):** temps d'espera acumulat de les transaccions que van trobar la cua ocupada, dividit pel nombre d'aquestes entrades.
+- **Contingut actual (`current_content`):** nombre de transaccions que encara hi ha a la cua al final de la simulació.
+
+Per calcular el contingut mitjà, `Queue.update_area()` acumula l'àrea sota la funció de contingut de la cua entre dos instants d'actualització. Els mètodes `enter()` i `depart()` actualitzen aquesta àrea abans de modificar el contingut.
+
+### 15.3. Generador de nombres aleatoris
+
+El fitxer `engine/random_generator.py` implementa un generador congruencial lineal (`LCG`). A cada crida a `random()`, l'estat s'actualitza segons:
+
+```python
+state = (a * state + c) % m
+```
+
+El valor generat es normalitza a l'interval `[0, 1)`. El mètode `uniform(low, high)` transforma aquest valor per obtenir nombres dins l'interval indicat.
+
+La classe `RandomStreams` agrupa diversos generadors independents. Per defecte, crea quatre streams amb llavors separades per increments de 1000 a partir de la llavor inicial. Això permet utilitzar seqüències diferents per a diferents processos aleatoris de la simulació. El mètode `reset()` reinicialitza tots els streams a les seves llavors inicials.
+
+### 15.4. Prova de Chi-quadrat de la uniformitat
+
+El fitxer `engine/random_tests.py` conté la funció `chi_square_uniform(numbers, bins=10)`, que aplica una prova de bondat d'ajust Chi-quadrat per comprovar si una mostra de nombres és compatible amb una distribució uniforme a `[0, 1)`.
+
+El procediment és el següent:
+
+1. Divideix l'interval `[0, 1)` en 10 intervals de la mateixa amplada (configuració utilitzada a `simulation.py`).
+2. Compta quants nombres de la mostra cauen dins cada interval.
+3. Calcula la freqüència esperada, que és la mida de la mostra dividida pel nombre d'intervals.
+4. Calcula l'estadístic Chi-quadrat:
+
+   \[
+   \chi^2 = \sum_{i=1}^{k} \frac{(O_i-E_i)^2}{E_i}
+   \]
+
+   on \(O_i\) és la freqüència observada i \(E_i\) la freqüència esperada de l'interval \(i\).
+5. Retorna les freqüències observades i esperades, l'estadístic i els graus de llibertat (`bins - 1`).
+
+La funció també comprova que tots els nombres de la mostra pertanyin a `[0, 1)`; si no és així, genera un `ValueError`.
+
+A `engine/simulation.py` s'executa la prova per als streams 0 i 1. Per a cada stream:
+
+- Es reinicialitzen els streams.
+- Es generen 10.000 nombres aleatoris.
+- S'aplica la prova amb 10 intervals.
+- Es calcula el p-value amb la distribució Chi-quadrat (`scipy.stats.chi2.sf`).
+- Es compara el p-value amb el nivell de significació de 0,05.
+
+La hipòtesi nul·la \(H_0\) és que la mostra és compatible amb una distribució uniforme. Si el p-value és inferior a 0,05, es rebutja \(H_0\); en cas contrari, no es rebutja \(H_0\). No rebutjar la hipòtesi nul·la no demostra que el generador sigui perfectament uniforme, sinó que la prova no ha detectat evidència suficient per rebutjar-la.
+
+### 15.5. Rèpliques de simulació
+
+`simulation.py` també conté el paràmetre `REPLICATION`, que controla el nombre de rèpliques addicionals. Per a cada rèplica es crea una còpia del model i un nou `RandomStreams` amb una llavor diferent (`12345 + replication`), amb l'objectiu de disposar de seqüències aleatòries reproduïbles i separades entre rèpliques.
+
+Actualment, `REPLICATION` està inicialitzat a `0`; per tant, el bucle de rèpliques no s'executa per defecte. La prova Chi-quadrat dels streams 0 i 1 sí que s'executa després de la primera simulació.
